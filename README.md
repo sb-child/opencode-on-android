@@ -84,9 +84,17 @@ ls -l "$HOME/.config/opencode/plugins/rtk.ts"
 - 如果你想关闭 **OpenCode** 服务端，只需单击 Ctrl 按钮然后单击键盘的 C 键。
 - 如果你不希望 **OpenCode** 服务端随设备休眠，你可以下滑屏幕打开通知，找到 **Termux**，点击通知，点击 **Acquire wakelock**。
 
-## 个性化
+## 如何使用
 
-todo
+打开 **Termux** 终端:
+
+- 启动: 在家目录执行 `./oc.py`。
+- 停止: Ctrl + C。
+- 后台保活: 通知点击 **Acquire wakelock**。
+
+打开 **OpenCode** 安卓 App:
+
+如果你用过 OpenCode，你可以自己完成这部分设置。或者看 [个性化](./customize.md)。
 
 ## 许可证
 
