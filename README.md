@@ -1,6 +1,6 @@
-# opencode on Android
+# OpenCode on Android
 
-本教程可以教你怎么在你的安卓设备上运行完整的 opencode。
+本教程可以教你怎么在你的安卓设备上运行完整的 OpenCode。
 
 ## 准备材料
 
