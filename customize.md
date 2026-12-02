@@ -341,6 +341,21 @@ EOF
 
 ---
 
-通过 LocalSend 发送文件:
+通过 LocalSend 发送文件。确保你能上网:
 
-todo
+```sh
+set -e
+REPO="sb-child/opencode-on-android"
+REF="main"
+DEST="$HOME/.config/opencode/skills/localsend-share"
+BASE="https://raw.githubusercontent.com/$REPO/$REF/localsend-share"
+mkdir -p "$DEST/scripts"
+curl -fsSL "$BASE/SKILL.md" -o "$DEST/SKILL.md"
+curl -fsSL "$BASE/scripts/localsend-share.py" -o "$DEST/scripts/localsend-share.py"
+chmod 600 "$DEST/SKILL.md"
+chmod 700 "$DEST/scripts/localsend-share.py"
+python3 "$DEST/scripts/localsend-share.py" --help >/dev/null
+ln -sf "$DEST/scripts/localsend-share.py" "$HOME/localsend-share.py"
+echo "已安装："
+ls -l "$DEST/SKILL.md" "$DEST/scripts/localsend-share.py" "$HOME/localsend-share.py"
+```
