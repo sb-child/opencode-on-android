@@ -7,6 +7,7 @@
 - 在 [这里](https://github.com/termux/termux-app/releases) 下载的最新版 Termux。**Google Play 版不行**。
 - 在 [这里](https://github.com/anomalyco/opencode-android/releases/tag/dev-latest) 下载的最新版 OpenCode for Android。**Google Play 版更新很慢**。
 - 在 [这里](https://github.com/RikkaApps/Shizuku/releases) 下载的最新版 Shizuku。
+- LocalSend，可选，见 [个性化](./customize.md) 的末尾。
 
 ## 初始化环境
 
