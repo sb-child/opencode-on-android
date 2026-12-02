@@ -341,7 +341,7 @@ EOF
 
 ---
 
-通过 LocalSend 发送文件。确保你能上网:
+通过 [LocalSend](https://github.com/localsend/localsend) 发送文件。确保你能上网:
 
 ```sh
 set -e
