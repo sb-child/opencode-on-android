@@ -19,10 +19,12 @@
 **Termux**:
 
 - 打开 Termux。确保你能上网。
+- 第一次使用需要授予存储权限：执行 `termux-setup-storage`，在安卓弹窗里点允许。没有它，下面几步读不到 `Documents` / `Download`，会报“找不到文件”。
 - 复制以下命令到终端执行:
 
 ```sh
 set -e
+termux-setup-storage || true
 pkg update -y
 pkg install -y glibc-repo
 pkg install -y glibc
@@ -80,7 +82,7 @@ rtk --version
 ls -l "$HOME/.config/opencode/plugins/rtk.ts"
 ```
 
-- 在家目录执行 `./oc.py` 启动 **OpenCode** 服务端。终端上会显示登录密码等信息，你可以长按复制。
+- 在家目录执行 `./oc.py` 启动 **OpenCode** 服务端（`python3 oc.py` 等价）。终端上会显示登录密码等信息，你可以长按复制。
 - 打开 **OpenCode** 安卓 App，选择 **输入地址**，填入上面显示的信息，然后点击连接。
 - 如果你想关闭 **OpenCode** 服务端，只需单击 Ctrl 按钮然后单击键盘的 C 键。
 - 如果你不希望 **OpenCode** 服务端随设备休眠，你可以下滑屏幕打开通知，找到 **Termux**，点击通知，点击 **Acquire wakelock**。

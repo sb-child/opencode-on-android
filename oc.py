@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/data/data/com.termux/files/usr/bin/env python3
 """OpenCode Termux launcher & updater (native glibc loader, no proot)."""
 
 import argparse
@@ -175,8 +175,7 @@ def download_file(url: str, dest: Path) -> str:
                     end="",
                     flush=True,
                 )
-    if total:
-        print()
+    print()
     return hasher.hexdigest()
 
 
@@ -205,7 +204,7 @@ def find_latest_v2_release(asset_name: str) -> tuple[dict, dict]:
     # 兜底：分页没命中时，直接看 releases/latest
     try:
         rel = http_get_json(API_LATEST)
-    except SystemExit:
+    except (SystemExit, urllib.error.HTTPError):
         rel = None
     if isinstance(rel, dict) and V2_TAG_RE.match(rel.get("tag_name", "")):
         asset = next((a for a in rel.get("assets", []) if a["name"] == asset_name), None)
@@ -316,7 +315,7 @@ def update_rtk(force: bool = False) -> None:
     dest_dir = RTK_BIN.parent
     if not dest_dir.exists():
         sys.exit(f"rtk install directory is missing: {dest_dir}")
-    if not os.access(dest_dir, os.W_OK) and not RTK_BIN.exists():
+    if not os.access(dest_dir, os.W_OK):
         sys.exit(f"rtk install directory is not writable: {dest_dir}")
 
     APP_DIR.mkdir(parents=True, exist_ok=True)
@@ -478,9 +477,14 @@ def run_server(port: int) -> None:
     password = get_or_create_password()
 
     if port_open(DEFAULT_HOST, port):
-        print(f"Server already listening at {url}")
-        print(f"Username: opencode  |  Password: {password}")
-        return
+        if server_ready(port, password):
+            print(f"Server already listening at {url}")
+            print(f"Username: opencode  |  Password: {password}")
+            return
+        sys.exit(
+            f"Port {port} is already in use, but nothing answers there as our OpenCode server.\n"
+            "Stop whatever is using it, or start with another --port."
+        )
 
     env = os.environ.copy()
     # 必须清除 LD_PRELOAD（Termux 的 bionic libtermux-exec 会导致 glibc loader 报错）

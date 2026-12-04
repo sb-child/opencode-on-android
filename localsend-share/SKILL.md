@@ -1,3 +1,47 @@
+---
+name: LocalSend Share
+description: 在 Termux 里把文件、目录或文本分享给本机 LocalSend 发送到其他设备（依赖 rish/root，走 Android ACTION_SEND intent）
+---
+
+# LocalSend Share
+
+把 Termux 里的东西交给本机 `org.localsend.localsend_app` 分享出去。核心脚本是
+`scripts/localsend-share.py`（家目录通常也有一份 `~/localsend-share.py`，两者等价）。
+
+## 前置条件
+
+- Android 端已安装 LocalSend，且两台设备在同一局域网
+- `rish` 可用（Shizuku / KernelSU），`rish -c 'id'` 应返回 `uid=0`
+- 需要访问 `/sdcard` 时先执行过 `termux-setup-storage`
+
+## 什么时候用
+
+- 用户想“把 Termux 里的文件/目录/一段文字发到另一台设备”
+- 用户提到 LocalSend 分享、跨设备传文件
+
+## 用法
+
+```bash
+# 单文件
+python3 scripts/localsend-share.py ~/notes.md
+
+# 目录会自动打包
+python3 scripts/localsend-share.py ~/project
+python3 scripts/localsend-share.py ~/project --format tar.gz
+
+# 一段文本
+python3 scripts/localsend-share.py --text "hello 中文"
+
+# 多个文件：先全部暂存，再作为一批塞进 LocalSend
+python3 scripts/localsend-share.py a.txt b.md --fresh
+
+# 想更快可以调小 intent 间隔（默认 0.1 秒；实测 0 也能追加）
+python3 scripts/localsend-share.py a.txt b.md c.txt --delay 0
+
+# 清理 staging
+python3 scripts/localsend-share.py --clean --days 3
+```
+
 执行后 LocalSend 会打开并挂上文件，**仍需要在界面上点一下目标设备**；接收端还要点“接受”
 （除非它开了 Quick Save）。这两步无法从脚本侧绕过。
 

@@ -31,7 +31,7 @@ import tempfile
 import time
 import urllib.parse
 import zipfile
-from datetime import datetime, timedelta
+from datetime import datetime
 
 APP_ID = "org.localsend.localsend_app"
 COMPONENT = f"{APP_ID}/.MainActivity"
@@ -54,6 +54,7 @@ MIME_OVERRIDES = {
     ".log": "text/plain", ".conf": "text/plain", ".ini": "text/plain",
     ".py": "text/plain", ".sh": "text/plain", ".yml": "text/plain",
     ".yaml": "text/plain", ".toml": "text/plain", ".json": "application/json",
+    ".diff": "text/plain", ".patch": "text/plain",
     ".apk": "application/vnd.android.package-archive",
     ".zip": "application/zip", ".tar": "application/x-tar",
     ".gz": "application/gzip", ".tgz": "application/gzip",
@@ -216,7 +217,9 @@ def stage(local_path, stage_mode):
             f"stat -c %u {shlex.quote(dst)}",
             check=False,
         )
-        text = _rish_out(p).strip()
+        if p.returncode != 0:
+            sys.exit(f"暂存文件失败（rish 返回码 {p.returncode}）：\n{_rish_out(p).strip()}")
+        text = (p.stdout or "").strip() or _rish_out(p).strip()
         actual = text.splitlines()[-1].strip() if text else ""
         if actual != uid:
             sys.exit(f"暂存文件所有者校验失败（期望 {uid}，实际 {actual or '未知'}）：{dst}")
@@ -259,7 +262,7 @@ def share_files(staged_paths, fresh=False, delay=0.1):
         sys.exit(f"拉起 LocalSend 失败：{out.strip()}")
 
 
-def share_text(text):
+def share_text(text, fresh=False):
     if len(text.encode("utf-8")) > TEXT_LIMIT:
         tmp = tempfile.mkdtemp(prefix="localsend-share-")
         path = os.path.join(tmp, f"message-{datetime.now():%H%M%S}.txt")
@@ -267,14 +270,19 @@ def share_text(text):
             f.write(text)
         log(f"文本超过 {TEXT_LIMIT // 1024} KB，已转成文件")
         return path
-    p = am([
-        "start", "-a", ACTION,
-        "-t", "text/plain",
-        "--es", EXTRA_TEXT, text,
-        "-n", COMPONENT,
-    ])
-    out = (p.stdout or "") + (p.stderr or "")
-    if "Error" in out:
+    parts = []
+    if fresh:
+        parts.append(f"am force-stop {APP_ID}")
+    # 文本可能含换行/引号/中文，必须用 shlex.quote 交给 rish 的 sh 解析；
+    # 不能直接调 am，普通 Termux 从后台拉 Activity 会被 BAL 静默吞掉。
+    flags = " -f 0x10008000" if fresh else ""
+    parts.append(
+        f"am start -a {ACTION} -t text/plain --es {EXTRA_TEXT} "
+        f"{shlex.quote(text)}{flags} -n {COMPONENT}"
+    )
+    p = run_rish(" ; ".join(parts), check=False)
+    out = _rish_out(p)
+    if p.returncode != 0 or "Error" in out:
         sys.exit(f"拉起 LocalSend 失败：{out.strip()}")
     log("已把文本交给 LocalSend（它会当成一个 txt 条目），选设备发送即可。")
     return None
@@ -352,6 +360,9 @@ def main():
     if not args.paths and not args.text:
         ap.error("至少给一个路径，或用 --text")
 
+    if args.text is not None and args.paths:
+        ap.error("--text 不能和文件路径同时使用")
+
     if args.stage == "app" and not find_rish():
         sys.exit("--stage app 需要 rish")
 
@@ -360,7 +371,7 @@ def main():
 
     # 文本优先（避免同时带文件时被 LocalSend 忽略）
     if args.text is not None:
-        produced = share_text(args.text)
+        produced = share_text(args.text, fresh=args.fresh)
         if produced:
             staged = stage(produced, args.stage)
             if not args.no_open:
