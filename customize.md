@@ -309,7 +309,7 @@ cat > "$HOME/.config/opencode/agents/$NAME.md" <<EOF
 description: 向 $DISPLAY 咨询求助。适合<场景>。只能读写 /data/data/com.termux/files/usr/tmp/opencode，不会改动项目。
 mode: subagent
 model: $MODEL
-steps: 6
+steps: 20
 permissions:
   - action: "*"
     resource: "*"
